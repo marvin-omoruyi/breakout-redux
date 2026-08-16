@@ -1,7 +1,10 @@
-# Breakout* with Bevy
+# Breakout Redux with Bevy
 
-Bevy is an open-source, code-first Rust based game engine, and I have spent the last 2 days working on this project with Bevy. I really enjoy using Bevy so far, in particular I am having a great time with its brilliant Entity Component System.
+Bevy is an open-source, code-first Rust based game engine. I used bevy for my last project, which was just a simplified version of Atari Breakout. In this project, I am improving on my original Breakout implementation, and making Breakout Redux.
 
-This is a project that I paraphrased from Bevy's example of an implementation of **Atari Breakout**. I effectively copied the logic (barring the destructible blocks being spawned), but tidied it up by using my own intuition in parts of the code where I believe the bevy implementation was unclear/unintuitive, and added many (many) comments to help people understand what is happening. I will be working on refactoring this entirely, adding mechanics to change the paddle size, spawn multiple balls, and perhaps some sort of game menu, so I am excited to continue to use Bevy in the future.
+*Bevy Redux still in progress, but should hopefully not take too long (no longer than a week or 2). I am currently in the process of moving to Korea for my study-exchange soon, so this timeline may be extended as I move and settle in.*
 
-Since this is the project source, and **not** an executable, you'll have to compile this using Cargo after downloading. Cargo.toml has some optimisations that need to be cleared to ensure that the executable generated, like dynamic linking needs to be removed.
+
+This project is building on the implementation of Atari Breakout that Bevy provides as an example on how to start off creating using Bevy. It is a simple but (in my opinion) poorly designed project, perhaps intentionally. This has left me a lot of room to add my own Plugins, and separate each piece of functionality how I believe makes sense.
+
+I may release this project on Steam or something, if I can get it to a decent standard!

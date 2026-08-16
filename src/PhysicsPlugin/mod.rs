@@ -1,6 +1,5 @@
 // just the basic physics that the game requires
 use bevy::prelude::*;
-
 pub struct PhysicsPlugin;
 
 impl Plugin for PhysicsPlugin {
@@ -10,22 +9,21 @@ impl Plugin for PhysicsPlugin {
     }
 }
 
-
 #[derive(Component, Deref, DerefMut)]
 pub struct Velocity(pub Vec2);
 
 impl Default for Velocity {
     fn default() -> Self {
-        Velocity(Vec2::NEG_ONE)
+        Velocity(Vec2::ZERO)
     }
 }
 
 fn apply_velocity(
     _commands: Commands,
-    mut ball_query: Query<(&mut Transform, &Velocity)>,
+    mut physics_objects_query: Query<(&mut Transform, &Velocity)>,
     time: Res<Time>
 ) {
-    for (mut transform, velocity) in &mut ball_query {
+    for (mut transform, velocity) in &mut physics_objects_query {
         transform.translation.x += velocity.x * time.delta_secs();
         transform.translation.y += velocity.y * time.delta_secs();
     }
