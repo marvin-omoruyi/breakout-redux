@@ -18,6 +18,9 @@ impl Default for Velocity {
     }
 }
 
+#[derive(Component)]
+pub struct Collider;
+
 fn apply_velocity(
     _commands: Commands,
     mut physics_objects_query: Query<(&mut Transform, &Velocity)>,
@@ -28,3 +31,4 @@ fn apply_velocity(
         transform.translation.y += velocity.y * time.delta_secs();
     }
 }
+

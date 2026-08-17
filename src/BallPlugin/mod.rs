@@ -1,5 +1,9 @@
-use crate::Velocity;
-use bevy::prelude::*;
+use bevy::{
+    prelude::*,
+    math::bounding::{Aabb2d, BoundingCircle}
+};
+use crate::PhysicsPlugin::{Velocity, Collider};
+use crate::WallPlugin::Wall;
 
 pub struct BallPlugin;
 
@@ -9,32 +13,13 @@ impl Plugin for BallPlugin {
     }
 }
 
-const BALL_SPAWN_POINT: Vec3 = Vec3::new(0., 0., 1.0); // Z component is effectively the Z-index
-
 #[derive(Component)]
-struct Ball {
-    radius: f32,
-    colour: Color,
-}
+#[require(Velocity, Transform)]
+struct Ball;
 
-impl Default for Ball {
-    fn default() -> Self {
-        Ball {
-            radius: 12.0,
-            colour: Color::WHITE,
-        }
-    }
-}
-
-impl Ball {
-    fn change_size(&mut self, new_size: f32) {
-        self.radius = new_size;
-    }
-
-    fn change_colour(&mut self, new_colour: Color) {
-        self.colour = new_colour;
-    }
-}
+const BALL_SPAWN_POINT: Vec3 = Vec3::new(0., 0., 1.0); // Z component is effectively the Z-index
+const BALL_RADIUS: f32 = 10.0;
+const BALL_COLOUR: Color = Color::srgb(0.8, 0.0, 0.0);
 
 // spawn a new ball, with (Ball, Velocity, Transform, Mesh2d, MeshMaterial2d) components
 fn new_ball(
@@ -43,14 +28,51 @@ fn new_ball(
     mut materials: ResMut<Assets<ColorMaterial>>, // mutable resource for ColorMaterial assets (all stored here)
 ) {
     commands.spawn((
-        Ball::default(),
+        Ball,
         Velocity::default(),
         Transform {
             translation: BALL_SPAWN_POINT,
-            scale: Vec2::splat(Ball::default().radius * 2.0).extend(1.0),
+            scale: Vec2::splat(BALL_RADIUS * 2.0).extend(1.0),
             ..default()
         },
         Mesh2d(meshes.add(Circle::default())),
-        MeshMaterial2d(materials.add(Ball::default().colour)),
+        MeshMaterial2d(materials.add(BALL_COLOUR)),
     ));
+}
+
+enum CollisionFace {
+    Top,
+    Bottom,
+    Left,
+    Right
+}
+
+fn check_for_collisions(
+    mut commands: Commands,
+    mut ball_query: Query<(&mut Velocity, &Transform), With<Ball>>,
+    collider_wall_query: Query<&Transform, (With<Collider>, With<Wall>)>
+) {
+    let collider_bounding_boxes: Vec<Aabb2d>;
+
+    for transform in &collider_wall_query {
+        let bottom_corner = transform.translation - transform.scale / 2.0;
+        let top_corner = transform.translation + transform.scale / 2.0;
+
+        collider_bounding_boxes.push(
+            Aabb2d {
+                min: bottom_corner.truncate(),
+                max: top_corner.truncate()
+            }
+        );
+    }
+    for (mut ball_velocity, ball_transform) in &mut ball_query {
+
+        let collision_face: Option<CollisionFace> = get_collision_face(
+            
+        );
+    }
+}
+
+fn get_collision_face(bounding_box: Aabb2d, bounding_circle: BoundingCircle) {
+
 }
