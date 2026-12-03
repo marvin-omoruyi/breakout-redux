@@ -1,21 +1,22 @@
+use crate::PhysicsPlugin::Velocity;
 use bevy::{
     prelude::*,
-    math::bounding::{Aabb2d, BoundingCircle}
+    math::bounding::BoundingCircle
 };
-use crate::PhysicsPlugin::{Velocity, Collider};
-use crate::WallPlugin::Wall;
 
 pub struct BallPlugin;
 
 impl Plugin for BallPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, new_ball);
+        app
+            .add_systems(Startup, new_ball)
+            .add_systems(Update, update_bounding_circles);
     }
 }
 
-#[derive(Component)]
+#[derive(Component, Deref, DerefMut)]
 #[require(Velocity, Transform)]
-struct Ball;
+pub struct Ball(pub BoundingCircle);
 
 const BALL_SPAWN_POINT: Vec3 = Vec3::new(0., 0., 1.0); // Z component is effectively the Z-index
 const BALL_RADIUS: f32 = 10.0;
@@ -28,51 +29,27 @@ fn new_ball(
     mut materials: ResMut<Assets<ColorMaterial>>, // mutable resource for ColorMaterial assets (all stored here)
 ) {
     commands.spawn((
-        Ball,
-        Velocity::default(),
+        // the ball has a BoundingCircle attribute, for hitboxing
+        Ball( BoundingCircle { center: BALL_SPAWN_POINT.truncate(), circle: Circle::new(BALL_RADIUS) }),
+
+        // velocity is a Vec2
+        Velocity(Vec2::NEG_ONE.normalize() * 500.0),
+
+        // just a transform idk
         Transform {
             translation: BALL_SPAWN_POINT,
             scale: Vec2::splat(BALL_RADIUS * 2.0).extend(1.0),
             ..default()
         },
+
+        // meshing and stuff
         Mesh2d(meshes.add(Circle::default())),
         MeshMaterial2d(materials.add(BALL_COLOUR)),
     ));
 }
 
-enum CollisionFace {
-    Top,
-    Bottom,
-    Left,
-    Right
-}
-
-fn check_for_collisions(
-    mut commands: Commands,
-    mut ball_query: Query<(&mut Velocity, &Transform), With<Ball>>,
-    collider_wall_query: Query<&Transform, (With<Collider>, With<Wall>)>
-) {
-    let collider_bounding_boxes: Vec<Aabb2d>;
-
-    for transform in &collider_wall_query {
-        let bottom_corner = transform.translation - transform.scale / 2.0;
-        let top_corner = transform.translation + transform.scale / 2.0;
-
-        collider_bounding_boxes.push(
-            Aabb2d {
-                min: bottom_corner.truncate(),
-                max: top_corner.truncate()
-            }
-        );
+fn update_bounding_circles(mut ball_query: Query<(&mut Ball, &Transform, &Velocity)>, time: Res<Time>) {
+    for (mut ball, transform, velocity) in &mut ball_query {
+        ball.0.center = transform.translation.truncate() + velocity.0 * time.delta_secs();
     }
-    for (mut ball_velocity, ball_transform) in &mut ball_query {
-
-        let collision_face: Option<CollisionFace> = get_collision_face(
-            
-        );
-    }
-}
-
-fn get_collision_face(bounding_box: Aabb2d, bounding_circle: BoundingCircle) {
-
 }

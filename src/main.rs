@@ -12,6 +12,15 @@ use WallPlugin::*;
 mod PaddlePlugin;
 use PaddlePlugin::*;
 
+mod ColliderPlugin;
+use ColliderPlugin::*;
+
+mod HealthboardPlugin;
+use HealthboardPlugin::*;
+
+mod GameStatePlugin;
+use GameStatePlugin::*;
+
 fn main() {
     App::new()
         .add_plugins(DefaultPlugins)
@@ -19,8 +28,11 @@ fn main() {
         .add_plugins(BallPlugin)
         .add_plugins(WallPlugin)
         .add_plugins(PaddlePlugin)
+        .add_plugins(ColliderPlugin)
+        .add_plugins(HealthboardPlugin)
+        .add_plugins(GameStatePlugin)
 
-        .insert_resource(ClearColor(Color::srgb(0.8, 0.8, 0.8)))
+        .insert_resource(ClearColor(Color::srgb(0.85, 0.85, 0.85)))
 
         .add_systems(Startup, set_up) // add set up to start up schedule
         .run();
