@@ -1,6 +1,6 @@
 // defines the finite state machine
-
 use bevy::ecs::resource::Resource;
+use bevy::prelude::*;
 
 // trait for any state; must be implemented for each possible state
 pub trait State {
@@ -28,6 +28,8 @@ impl<S: State + Default + Copy + Clone> FiniteStateMachine<S> {
         new_fsm
     }
 
+    fn start() {}
+
     pub fn get_state(&self) -> S {
         self.current_state
     }
@@ -38,3 +40,6 @@ impl<S: State + Default + Copy + Clone> FiniteStateMachine<S> {
         self.current_state.on_enter();
     }
 }
+
+// apparently bevy already has an implementation of a state machine. i guess im too
+// used to shitty game engines lol

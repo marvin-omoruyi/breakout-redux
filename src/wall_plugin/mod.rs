@@ -1,5 +1,4 @@
-use crate::{ColliderPlugin::BoxCollider};
-use bevy::math::bounding::Aabb2d;
+use crate::collider_plugin::BoxCollider;
 use bevy::prelude::*;
 
 pub struct WallPlugin;
@@ -10,12 +9,12 @@ impl Plugin for WallPlugin {
     }
 }
 
-#[derive(Component)]
+#[derive(Component, Copy, Clone, Default)]
 #[require(Transform, Sprite, BoxCollider)]
 pub struct Wall;
 
 #[derive(Component, Deref, DerefMut)]
-pub struct HealthChange(pub i32);
+pub struct ScoreChange(pub i64);
 
 // each wall has a transform to move it around, a sprite to make it visible, and a velocity to
 // act physics upon it, and a collider to allow us to se when balls hit the wall
@@ -52,33 +51,39 @@ fn create_borders(mut commands: Commands) {
     let right_wall_info: [Vec2; 2] = [-left_wall_info[0], left_wall_info[1]];
 
     // now we apply borders for each border
-    
-    commands.spawn(new_border(top_wall_info)).insert(HealthChange(10));
-    commands.spawn(new_border(bottom_wall_info)).insert(HealthChange(-49));
-    commands.spawn(new_border(left_wall_info)).insert(HealthChange(2));
-    commands.spawn(new_border(right_wall_info)).insert(HealthChange(2));
-    
+
+    commands
+        .spawn_scene(new_border(top_wall_info))
+        .insert(ScoreChange(100));
+    commands
+        .spawn_scene(new_border(bottom_wall_info))
+        .insert(ScoreChange(-300));
+    commands
+        .spawn_scene(new_border(left_wall_info))
+        .insert(ScoreChange(3));
+    commands
+        .spawn_scene(new_border(right_wall_info))
+        .insert(ScoreChange(3));
 }
 
-fn new_border(wall_info : [Vec2; 2]) -> impl Bundle {
+fn new_border(wall_info: [Vec2; 2]) -> impl Scene {
     let translation = wall_info[0];
     let scale = wall_info[1];
 
-    (
-        // tells us whether this wall will move or not basically
-        Wall,
+    wall_scene(translation, scale)
+}
 
-        // the ransform
+fn wall_scene(translation: Vec2, scale: Vec2) -> impl Scene {
+    bsn! {
+        Wall
         Transform {
-            translation: translation.extend(100.0), // z index is 100 so it will be above everything
-            scale: scale.extend(1.0),
-            ..default()
-        },
-
-        // the sprite for this one. just a box with colour
-        Sprite::from_color(BORDER_COLOUR, Vec2::ONE),
-
-        // collider with the aabb built in bc its logical
-        BoxCollider(get_aabb(translation, scale)),
-    )
+            translation: {translation.extend(100.0)}, // z index is 100 so it will be above everything
+            scale: {scale.extend(1.0)},
+        }
+        Sprite {
+            color: BORDER_COLOUR,
+            custom_size: Vec2::ONE
+        }
+        BoxCollider(get_aabb(translation, scale))
+    }
 }

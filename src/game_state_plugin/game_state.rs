@@ -9,16 +9,14 @@ use super::state_machine::State as StateTrait;
 
 impl Plugin for GameStatePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, game_states);
+        app.add_systems(Startup, set_up_game_states);
     }
 }
 
-fn game_states(mut commands: Commands) {
+fn set_up_game_states(mut commands: Commands) {
     let mut state_machine = FiniteStateMachine::<GameState>::new();
 
     commands.insert_resource::<FiniteStateMachine<GameState>>(state_machine);
-
-    std::thread::sleep(Duration::from_secs(5));
     state_machine.transition(GameState::MainMenu);
 }
 
