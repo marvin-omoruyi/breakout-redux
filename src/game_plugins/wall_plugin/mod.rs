@@ -14,7 +14,9 @@ impl Plugin for WallPlugin {
 pub struct Wall;
 
 #[derive(Component, Deref, DerefMut)]
-pub struct ScoreChange(pub i64);
+pub struct ScoreChange {
+    pub value: i64,
+}
 
 // each wall has a transform to move it around, a sprite to make it visible, and a velocity to
 // act physics upon it, and a collider to allow us to se when balls hit the wall
@@ -27,7 +29,7 @@ fn get_aabb(translation: Vec2, scale: Vec2) -> Aabb2d {
     }
 }
 
-const ARENA_AREA: Vec2 = Vec2::new(700.0, 500.0); // the inside area of the arena
+const ARENA_AREA: Vec2 = Vec2::new(500.0, 500.0); // the inside area of the arena
 const BORDER_THICKNESS: f32 = 30.0; // in pixels
 const BORDER_COLOUR: Color = Color::srgb(0.1, 0.1, 0.2);
 
@@ -54,16 +56,16 @@ fn create_borders(mut commands: Commands) {
 
     commands
         .spawn_scene(new_border(top_wall_info))
-        .insert(ScoreChange(100));
+        .insert(ScoreChange { value: 100 });
     commands
         .spawn_scene(new_border(bottom_wall_info))
-        .insert(ScoreChange(-300));
+        .insert(ScoreChange { value: -800 });
     commands
         .spawn_scene(new_border(left_wall_info))
-        .insert(ScoreChange(3));
+        .insert(ScoreChange { value: 3 });
     commands
         .spawn_scene(new_border(right_wall_info))
-        .insert(ScoreChange(3));
+        .insert(ScoreChange { value: 3 });
 }
 
 fn new_border(wall_info: [Vec2; 2]) -> impl Scene {
@@ -84,6 +86,6 @@ fn wall_scene(translation: Vec2, scale: Vec2) -> impl Scene {
             color: BORDER_COLOUR,
             custom_size: Vec2::ONE
         }
-        BoxCollider(get_aabb(translation, scale))
+        BoxCollider { bounding_box: get_aabb(translation, scale) }
     }
 }

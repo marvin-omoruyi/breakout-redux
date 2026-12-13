@@ -14,13 +14,10 @@ impl Plugin for ScorePlugin {
 pub struct Score(pub i64);
 
 #[derive(Component, Clone, Copy, Default)]
-pub struct ScoreUi;
+pub struct ScoreLabel;
 
 #[derive(Event, Deref, DerefMut)]
 pub struct ChangeScore(pub i64);
-
-const SCORE_COLOUR: Color = Color::srgb(0.8, 0.1, 0.1);
-const SCOREBOARD_FONT_SIZE: FontSize = FontSize::Px(30.0);
 
 fn spawn_scoreboard(mut commands: Commands) {
     commands.spawn_scene(scoreboard_scene());
@@ -28,21 +25,20 @@ fn spawn_scoreboard(mut commands: Commands) {
 
 fn scoreboard_scene() -> impl Scene {
     bsn! {
-        Text::new("Score: ")
-        Node {
-            position_type: PositionType::Absolute,
-            width: Val::Percent(50.),
-            height: Val::Percent(10.),
+        TextFont {
+            font: bevy::text::FontSourceTemplate::Handle("fonts/midnight-letters/MidnightLetters-Regular.ttf"),
+            font_smoothing: bevy::text::FontSmoothing::None
         }
         TextLayout {
             justify: Justify::Center
         }
+        ScoreLabel
+        Transform {
+            scale: Vec3::new(3.0, 3.0, 1.0),
+            translation: Vec3::ZERO
+        }
         TextColor(Color::BLACK)
-        Children [
-            ScoreUi
-            TextColor(Color::BLACK)
-            Text::new("")
-        ]
+        Text2d::new("")
     }
 }
 
@@ -51,11 +47,11 @@ fn update_scoreboard(mut commands: Commands) {
     commands.add_observer(
         |change_score: On<ChangeScore>,
          mut score: ResMut<Score>,
-         scoreboard: Single<Entity, With<ScoreUi>>,
-         mut writer: TextUiWriter| {
-            println!("Score changed!");
-
+         mut score_text2d: Single<&mut Text2d, With<ScoreLabel>>| {
             score.0 += change_score.0;
+            println!("Score changed! {:?}", score.0);
+
+            score_text2d.0 = format!("{:?}", score.0);
         },
     );
 }

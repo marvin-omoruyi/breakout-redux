@@ -11,27 +11,15 @@ impl Plugin for PaddlePlugin {
 }
 
 #[derive(Component, Default, Copy, Clone)]
-#[require(Transform, Sprite)] // Paddle must be bundled with these components
+#[require(Transform, Sprite)] // Paddle must be accompanied by these components to ex!st
 struct Paddle;
 
 const PADDLE_START_POSITION: Vec2 = Vec2::new(0.0, -200.0);
-const PADDLE_SIZE: Vec2 = Vec2::new(100.0, 20.0);
-const PADDLE_SPEED: f32 = 300.0;
+const PADDLE_SIZE: Vec2 = Vec2::new(120.0, 8.0);
+const PADDLE_SPEED: f32 = 400.0;
 
 fn spawn_paddle(mut commands: Commands) {
-    commands.spawn((
-        Paddle,
-        Transform {
-            translation: PADDLE_START_POSITION.extend(1.0),
-            scale: PADDLE_SIZE.extend(1.0),
-            ..default()
-        },
-        Sprite::from_color(Color::srgb(0.6, 0.3, 0.6), Vec2::ONE),
-        BoxCollider(Aabb2d {
-            min: PADDLE_START_POSITION - PADDLE_SIZE / 2.0,
-            max: PADDLE_START_POSITION + PADDLE_SIZE / 2.0,
-        }),
-    ));
+    commands.spawn_scene(paddle_scene());
 }
 
 fn paddle_scene() -> impl Scene {
@@ -45,10 +33,10 @@ fn paddle_scene() -> impl Scene {
             color: Color::srgba(0.6, 0.3, 0.6, 1.0),
             custom_size: Vec2::ONE
         }
-        BoxCollider(Aabb2d {
+        BoxCollider{ bounding_box: Aabb2d {
             min: {PADDLE_START_POSITION - PADDLE_SIZE / 2.0},
             max: {PADDLE_START_POSITION + PADDLE_SIZE / 2.0},
-        })
+        }}
     }
 }
 
@@ -88,6 +76,6 @@ fn update_paddle_bounding_box(
     let translation = transform.translation;
     let scale = transform.scale;
 
-    collider.0.min = (translation - scale / 2.0).truncate();
-    collider.0.max = (translation + scale / 2.0).truncate();
+    collider.bounding_box.min = (translation - scale / 2.0).truncate();
+    collider.bounding_box.max = (translation + scale / 2.0).truncate();
 }
