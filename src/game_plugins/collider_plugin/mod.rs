@@ -54,7 +54,7 @@ fn check_for_collisions(
 ) {
     // Get every (Ball, Velocity) entity
     for (ball_entity, ball, mut ball_velocity) in &mut ball_query {
-        let bounding_circle = ball; // get bounding circle
+        let bounding_circle = ball.bounding_circle; // get bounding circle
 
         // for every Box collider, check whether the ball collides with it
         for (score_change, collider) in collider_query {
