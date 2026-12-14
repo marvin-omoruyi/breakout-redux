@@ -1,10 +1,11 @@
-use crate::collider_plugin::BoxCollider;
+use crate::{collider_plugin::BoxCollider, game_state_plugin::GameState};
 use bevy::prelude::*;
 pub struct PaddlePlugin;
 
 impl Plugin for PaddlePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_paddle)
+        app.add_systems(OnEnter(GameState::GameActive), spawn_paddle)
+            .add_systems(OnExit(GameState::GameActive), despawn_paddle)
             .add_systems(PostUpdate, update_paddle_bounding_box)
             .add_systems(Update, move_paddle);
     }
@@ -20,6 +21,10 @@ const PADDLE_SPEED: f32 = 400.0;
 
 fn spawn_paddle(mut commands: Commands) {
     commands.spawn_scene(paddle_scene());
+}
+
+fn despawn_paddle(mut commands: Commands) {
+    commands.despawn_all::<With<Paddle>>();
 }
 
 fn paddle_scene() -> impl Scene {

@@ -1,3 +1,4 @@
+use crate::game_state_plugin::GameState;
 use crate::physics_plugin::Velocity;
 use bevy::prelude::*;
 
@@ -7,7 +8,10 @@ impl Plugin for BallPlugin {
     fn build(&self, app: &mut App) {
         app.add_observer(spawn_ball_observer)
             .add_systems(Update, update_bounding_circles)
-            .add_systems(Update, ball_speedup_system);
+            .add_systems(Update, ball_speedup_system)
+            // despawn all balls upon game end
+            .add_systems(OnExit(GameState::GameActive), despawn_balls)
+            .add_systems(OnEnter(GameState::GameActive), spawn_start_ball);
     }
 }
 
@@ -32,6 +36,17 @@ impl Default for Ball {
             },
         }
     }
+}
+
+fn despawn_balls(mut commands: Commands) {
+    commands.despawn_all::<With<Ball>>();
+}
+
+fn spawn_start_ball(mut commands: Commands) {
+    commands.trigger(SpawnBall {
+        velocity: Velocity::default(),
+        transform: Transform::default(),
+    });
 }
 
 fn spawn_ball_observer(spawn_ball_event: On<SpawnBall>, mut commands: Commands) {
