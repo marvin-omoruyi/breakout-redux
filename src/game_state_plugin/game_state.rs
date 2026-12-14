@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 // State machine that represents the different states the game can have
 use bevy::prelude::*;
 
@@ -9,19 +7,23 @@ use super::state_machine::State as StateTrait;
 
 impl Plugin for GameStatePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, set_up_game_states);
+        app.insert_resource(game_state_machine())
+            .add_systems(Update, tick);
     }
 }
 
-fn set_up_game_states(mut commands: Commands) {
-    let mut state_machine = FiniteStateMachine::<GameState>::new();
+fn game_state_machine() -> GameStateMachine {
+    let state_machine = FiniteStateMachine::<GameState>::new();
 
-    commands.insert_resource::<FiniteStateMachine<GameState>>(state_machine);
-    state_machine.transition(GameState::MainMenu);
+    GameStateMachine(state_machine)
 }
 
+// the core resource that is relevant for us
+#[derive(Resource, Copy, Clone, Deref, DerefMut)]
+pub struct GameStateMachine(pub FiniteStateMachine<GameState>);
+
 #[derive(Default, Clone, Copy, std::fmt::Debug)]
-enum GameState {
+pub enum GameState {
     #[default]
     LoadingScreen, //
     MainMenu,     // in the main menu
@@ -31,13 +33,20 @@ enum GameState {
     GameOver,   // game over screen
 }
 
+fn tick(commands: Commands, mut game_state_machine: ResMut<GameStateMachine>) {
+    game_state_machine.tick(&mut commands);
+}
+
 impl StateTrait for GameState {
     fn on_enter(&self) {
         match self {
             GameState::LoadingScreen => {
                 println!("Game loading")
             }
-            _ => println!("hello..."),
+            GameState::MainMenu => {
+                println!("Opening main menu")
+            }
+            _ => {}
         }
     }
 
@@ -52,10 +61,9 @@ impl StateTrait for GameState {
 
     fn on_tick(&self) {
         match self {
-            GameState::LoadingScreen => {
-                println!("step...")
+            _ => {
+                println!("tick")
             }
-            _ => println!("stepped..."),
         }
     }
 

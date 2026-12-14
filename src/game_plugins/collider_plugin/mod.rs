@@ -50,14 +50,14 @@ fn collision_register_system(mut commands: Commands) {
 fn check_for_collisions(
     mut commands: Commands,
     mut ball_query: Query<(Entity, &Ball, &mut Velocity)>, // get the entities containing Ball, Velocity
-    collider_query: Query<(Option<&ScoreChange>, &BoxCollider)>, // get the entities containing BoxCollider, ahd HealthChange?
+    box_collider_query: Query<(Option<&ScoreChange>, &BoxCollider)>, // get the entities containing BoxCollider, ahd HealthChange?
 ) {
     // Get every (Ball, Velocity) entity
     for (ball_entity, ball, mut ball_velocity) in &mut ball_query {
         let bounding_circle = ball.bounding_circle; // get bounding circle
 
         // for every Box collider, check whether the ball collides with it
-        for (score_change, collider) in collider_query {
+        for (score_change, collider) in box_collider_query {
             let aabb = collider.bounding_box;
             let collision_face: Option<CollisionFace> =
                 get_collision_face(&ball_velocity, &aabb, &bounding_circle);

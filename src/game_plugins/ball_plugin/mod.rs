@@ -41,7 +41,7 @@ fn spawn_ball_observer(spawn_ball_event: On<SpawnBall>, mut commands: Commands) 
     ));
 }
 
-fn ball_speedup_system(mut commands: Commands, mut query: Query<&mut Velocity, With<Ball>>) {
+fn ball_speedup_system(_: Commands, mut query: Query<&mut Velocity, With<Ball>>) {
     for mut velocity_component in &mut query {
         // max speed is 600 otherwise just too difficult
         if velocity_component.speed < 600.0 {
@@ -51,7 +51,6 @@ fn ball_speedup_system(mut commands: Commands, mut query: Query<&mut Velocity, W
 }
 
 const BALL_SPAWN_POINT: Vec3 = Vec2::ZERO.extend(1.0); // Z component is effectively the Z-index
-const BALL_START_SIZE: Vec3 = Vec2::splat(BALL_RADIUS * 2.0).extend(1.0);
 const BALL_RADIUS: f32 = 10.0;
 const BALL_COLOUR: Color = Color::srgba(0.8, 0.0, 0.0, 1.0);
 
