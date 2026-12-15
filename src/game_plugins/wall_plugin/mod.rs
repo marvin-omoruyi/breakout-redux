@@ -20,6 +20,18 @@ pub struct ScoreChange {
     pub value: i64,
 }
 
+#[derive(Event)]
+pub struct PulseWall {
+    pub wall: Entity,
+}
+
+fn pulse_wall(mut commands: Commands) {
+    commands.add_observer(|pulse_wall: On<PulseWall>, mut commands: Commands| {
+        println!("wall h!t");
+        let entity_cmds = commands.get_entity(pulse_wall.wall);
+    });
+}
+
 // each wall has a transform to move it around, a sprite to make it visible, and a velocity to
 // act physics upon it, and a collider to allow us to se when balls hit the wall
 
@@ -35,10 +47,10 @@ fn get_aabb(translation: Vec2, scale: Vec2) -> Aabb2d {
 pub struct Arena {
     pub area: Vec2,
     pub wall_thickness: f32,
-    top_wall: Option<Entity>,
-    bottom_wall: Option<Entity>,
-    left_wall: Option<Entity>,
-    right_wall: Option<Entity>,
+    pub top_wall: Option<Entity>,
+    pub bottom_wall: Option<Entity>,
+    pub left_wall: Option<Entity>,
+    pub right_wall: Option<Entity>,
 }
 
 impl Default for Arena {

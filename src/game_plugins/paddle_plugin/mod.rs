@@ -12,7 +12,7 @@ impl Plugin for PaddlePlugin {
 }
 
 #[derive(Component, Default, Copy, Clone)]
-#[require(Transform, Sprite)] // Paddle must be accompanied by these components to ex!st
+#[require(Transform, Sprite, BoxCollider)] // Paddle must be accompanied by these components to ex!st
 struct Paddle;
 
 const PADDLE_START_POSITION: Vec2 = Vec2::new(0.0, -200.0);
@@ -47,7 +47,7 @@ fn paddle_scene() -> impl Scene {
 
 fn move_paddle(
     keys: Res<ButtonInput<KeyCode>>,
-    mut transform: Single<&mut Transform, With<Paddle>>,
+    mut transform_query: Query<&mut Transform, With<Paddle>>,
     time: Res<Time>,
 ) {
     let mut paddle_move_direction: f32 = 0.0;
@@ -70,8 +70,10 @@ fn move_paddle(
 
     let true_translation_direction = Vec2::new(paddle_move_direction, 0.0);
 
-    transform.translation +=
-        { true_translation_direction * time.delta_secs() * PADDLE_SPEED }.extend(0.0);
+    for mut transform in transform_query {
+        transform.translation +=
+            { true_translation_direction * time.delta_secs() * PADDLE_SPEED }.extend(0.0);
+    }
 }
 
 fn update_paddle_bounding_box(

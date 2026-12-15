@@ -1,6 +1,3 @@
-use std::thread::sleep;
-use std::time::Duration;
-
 use bevy::prelude::*;
 
 mod game_plugins;
