@@ -14,8 +14,7 @@ impl Plugin for GameStatePlugin {
 pub enum GameState {
     #[default]
     LoadingScreen, // loading screen
-    MainMenu,     // in the main menu
-    SettingsMenu, // in settings
+    MainMenu, // in the main menu
 
     GameActive, // playing the game
     GameOver,   // game over screen

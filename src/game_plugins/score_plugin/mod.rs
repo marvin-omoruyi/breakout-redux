@@ -1,4 +1,8 @@
+use std::ops::Deref;
+
 use bevy::prelude::*;
+
+use crate::game_state_plugin::GameState;
 
 pub struct ScorePlugin;
 
@@ -6,7 +10,14 @@ impl Plugin for ScorePlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(Score(100))
             .add_systems(Startup, spawn_scoreboard)
-            .add_systems(Startup, update_scoreboard);
+            .add_systems(Startup, update_scoreboard)
+            .add_systems(
+                Update,
+                lose.run_if(|_: Commands, score: Res<Score>| score.is_negative())
+                    .run_if(|_: Commands, state: Res<State<GameState>>| {
+                        state.get() == &GameState::GameActive
+                    }),
+            );
     }
 }
 
@@ -21,6 +32,10 @@ pub struct ChangeScore(pub i64);
 
 fn spawn_scoreboard(mut commands: Commands) {
     commands.spawn_scene(scoreboard_scene());
+}
+
+fn lose(commands: Commands, mut next_state: ResMut<NextState<GameState>>, score: Res<Score>) {
+    next_state.set(GameState::GameOver);
 }
 
 fn scoreboard_scene() -> impl Scene {

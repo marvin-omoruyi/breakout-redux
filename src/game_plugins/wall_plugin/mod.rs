@@ -26,10 +26,13 @@ pub struct PulseWall {
 }
 
 fn pulse_wall(mut commands: Commands) {
-    commands.add_observer(|pulse_wall: On<PulseWall>, mut commands: Commands| {
-        println!("wall h!t");
-        let entity_cmds = commands.get_entity(pulse_wall.wall);
-    });
+    commands.add_observer(
+        |pulse_wall: On<PulseWall>, mut query: Query<(&mut Sprite), With<Wall>>| {
+            let wall_result = query.get_mut(pulse_wall.wall);
+
+            if wall_result.is_ok() {}
+        },
+    );
 }
 
 // each wall has a transform to move it around, a sprite to make it visible, and a velocity to
@@ -66,7 +69,7 @@ impl Default for Arena {
     }
 }
 
-const BORDER_COLOUR: Color = Color::srgb(0.1, 0.1, 0.2);
+const WALL_COLOUR: Color = Color::srgb(0.1, 0.1, 0.2);
 
 fn spawn_arena_walls(mut commands: Commands, mut arena: ResMut<Arena>) {
     let wall_thickness = arena.wall_thickness;
@@ -118,7 +121,7 @@ fn wall_scene(translation: Vec2, scale: Vec2) -> impl Scene {
             scale: {scale.extend(1.0)},
         }
         Sprite {
-            color: BORDER_COLOUR,
+            color: WALL_COLOUR,
             custom_size: Vec2::ONE
         }
         BoxCollider { bounding_box: get_aabb(translation, scale) }
