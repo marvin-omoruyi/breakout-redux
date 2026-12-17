@@ -14,6 +14,11 @@ impl Plugin for MenuPlugin {
 
 fn main_menu(mut commands: Commands) {
     commands.spawn_scene(ui());
+    // some bg music init
+    commands.spawn_scene(bsn! {
+        PlaybackSettings::LOOP
+        AudioPlayer("audio/music/menu_music.mp3")
+    });
 }
 
 const PRIMARY_COLOUR: Color = Color::srgba(0.3, 0.15, 0.4, 1.);

@@ -9,7 +9,7 @@ impl Plugin for GuiPlugin {
         app.add_systems(Startup, set_up_gui)
             .add_systems(OnEnter(GameState::MainMenu), fade_screen_in)
             .insert_resource(TransitionDelay(Timer::from_seconds(
-                3.0,
+                1.0,
                 TimerMode::Repeating,
             )))
             .add_systems(Update, fade_screen_out);
