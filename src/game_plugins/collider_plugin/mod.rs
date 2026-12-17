@@ -1,6 +1,7 @@
 use bevy::prelude::*;
 
 use crate::ball_plugin::Ball;
+use crate::game_plugins::wall_plugin::{Arena, PulseWall};
 use crate::physics_plugin::Velocity;
 use crate::score_plugin::ChangeScore;
 use crate::wall_plugin::ScoreChange;
@@ -36,28 +37,41 @@ impl Default for BoxCollider {
 
 #[derive(Event)]
 pub struct Collision {
-    pub score_update: i64,
     pub ball: Entity,
-    pub collision_face: CollisionFace,
+    pub wall: Entity,
 }
 
 fn collision_register_system(mut commands: Commands) {
-    commands.add_observer(|collision: On<Collision>, mut commands: Commands| {
-        commands.trigger(ChangeScore(collision.score_update));
-    });
+    commands.add_observer(
+        |collision: On<Collision>, mut commands: Commands, arena: Res<Arena>| {
+            println!("collision occured");
+
+            // check if hit the top or bottom wall, and trigger ChangeScore accordingly
+
+            if Some(collision.wall) == arena.top_wall {
+                commands.trigger(ChangeScore(100));
+            } else if Some(collision.wall) == arena.bottom_wall {
+                commands.trigger(ChangeScore(-600));
+            }
+
+            commands.trigger(PulseWall {
+                wall: collision.wall,
+            });
+        },
+    );
 }
 
 fn check_for_collisions(
     mut commands: Commands,
     mut ball_query: Query<(Entity, &Ball, &mut Velocity)>, // get the entities containing Ball, Velocity
-    box_collider_query: Query<(Option<&ScoreChange>, &BoxCollider)>, // get the entities containing BoxCollider, ahd HealthChange?
+    wall_query: Query<(Entity, Option<&ScoreChange>, &BoxCollider)>, // get the entities containing BoxCollider, ahd HealthChange?
 ) {
     // Get every (Ball, Velocity) entity
     for (ball_entity, ball, mut ball_velocity) in &mut ball_query {
         let bounding_circle = ball.bounding_circle; // get bounding circle
 
         // for every Box collider, check whether the ball collides with it
-        for (score_change, collider) in box_collider_query {
+        for (wall_entity, score_change, collider) in wall_query {
             let aabb = collider.bounding_box;
             let collision_face: Option<CollisionFace> =
                 get_collision_face(&ball_velocity, &aabb, &bounding_circle);
@@ -91,9 +105,8 @@ fn check_for_collisions(
 
                 let score_change_unwrapped = score_change.unwrap_or(&ScoreChange { value: 0 });
                 commands.trigger(Collision {
-                    score_update: score_change_unwrapped.value,
                     ball: ball_entity,
-                    collision_face: face,
+                    wall: wall_entity,
                 });
 
                 break;

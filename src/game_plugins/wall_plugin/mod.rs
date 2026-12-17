@@ -1,11 +1,14 @@
 use crate::collider_plugin::BoxCollider;
+use crate::game_state_plugin::GameState;
 use bevy::prelude::*;
 
 pub struct WallPlugin;
 
 impl Plugin for WallPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, create_borders);
+        app.insert_resource(Arena::default())
+            .add_systems(OnEnter(GameState::GameActive), spawn_arena_walls)
+            .add_systems(OnExit(GameState::GameOver), despawn_arena_walls);
     }
 }
 
@@ -16,6 +19,21 @@ pub struct Wall;
 #[derive(Component, Deref, DerefMut)]
 pub struct ScoreChange {
     pub value: i64,
+}
+
+#[derive(Event)]
+pub struct PulseWall {
+    pub wall: Entity,
+}
+
+fn pulse_wall(mut commands: Commands) {
+    commands.add_observer(
+        |pulse_wall: On<PulseWall>, mut query: Query<(&mut Sprite), With<Wall>>| {
+            let wall_result = query.get_mut(pulse_wall.wall);
+
+            if wall_result.is_ok() {}
+        },
+    );
 }
 
 // each wall has a transform to move it around, a sprite to make it visible, and a velocity to
@@ -29,43 +47,73 @@ fn get_aabb(translation: Vec2, scale: Vec2) -> Aabb2d {
     }
 }
 
-const ARENA_AREA: Vec2 = Vec2::new(500.0, 500.0); // the inside area of the arena
-const BORDER_THICKNESS: f32 = 30.0; // in pixels
-const BORDER_COLOUR: Color = Color::srgb(0.1, 0.1, 0.2);
+#[derive(Resource)]
+pub struct Arena {
+    pub area: Vec2,
+    pub wall_thickness: f32,
+    pub top_wall: Option<Entity>,
+    pub bottom_wall: Option<Entity>,
+    pub left_wall: Option<Entity>,
+    pub right_wall: Option<Entity>,
+}
 
-fn create_borders(mut commands: Commands) {
-    let half_thickness = BORDER_THICKNESS / 2.0;
+impl Default for Arena {
+    fn default() -> Self {
+        Arena {
+            area: Vec2::new(500.0, 500.0),
+            wall_thickness: 30.,
+            top_wall: None,
+            bottom_wall: None,
+            left_wall: None,
+            right_wall: None,
+        }
+    }
+}
+
+const WALL_COLOUR: Color = Color::srgb(0.1, 0.1, 0.2);
+
+fn spawn_arena_walls(mut commands: Commands, mut arena: ResMut<Arena>) {
+    let wall_thickness = arena.wall_thickness;
+    let arena_area = arena.area;
+    let half_thickness = wall_thickness / 2.0;
 
     // define top, bottom, left, right walls
     // first Vec2 is translation, second Vec2 is scale
 
     let top_wall_info: [Vec2; 2] = [
-        Vec2::new(0.0, ARENA_AREA.y / 2.0 + half_thickness),
-        Vec2::new(ARENA_AREA.x + BORDER_THICKNESS * 2.0, BORDER_THICKNESS),
+        Vec2::new(0.0, arena_area.y / 2.0 + half_thickness),
+        Vec2::new(arena_area.x + wall_thickness * 2.0, wall_thickness),
     ];
     // copying the top wall info basically
     let bottom_wall_info: [Vec2; 2] = [-top_wall_info[0], top_wall_info[1]];
 
     let left_wall_info: [Vec2; 2] = [
-        Vec2::new(ARENA_AREA.x / 2.0 + half_thickness, 0.0),
-        Vec2::new(BORDER_THICKNESS, ARENA_AREA.y),
+        Vec2::new(arena_area.x / 2.0 + half_thickness, 0.0),
+        Vec2::new(wall_thickness, arena_area.y),
     ];
     let right_wall_info: [Vec2; 2] = [-left_wall_info[0], left_wall_info[1]];
 
-    // now we apply borders for each border
+    // should probably use a batch spawn but idk i havent done it before sooo
+    // also i need the id of each so yeah
 
-    commands
-        .spawn_scene(new_border(top_wall_info))
-        .insert(ScoreChange { value: 100 });
-    commands
-        .spawn_scene(new_border(bottom_wall_info))
-        .insert(ScoreChange { value: -800 });
-    commands
-        .spawn_scene(new_border(left_wall_info))
-        .insert(ScoreChange { value: 3 });
-    commands
-        .spawn_scene(new_border(right_wall_info))
-        .insert(ScoreChange { value: 3 });
+    let top_wall = commands.spawn_scene(new_border(top_wall_info)).id();
+    let bottom_wall = commands.spawn_scene(new_border(bottom_wall_info)).id();
+    let left_wall = commands.spawn_scene(new_border(left_wall_info)).id();
+    let right_wall = commands.spawn_scene(new_border(right_wall_info)).id();
+
+    arena.top_wall = Some(top_wall);
+    arena.bottom_wall = Some(bottom_wall);
+    arena.left_wall = Some(left_wall);
+    arena.right_wall = Some(right_wall);
+}
+
+fn despawn_arena_walls(mut commands: Commands, mut arena: ResMut<Arena>) {
+    commands.despawn_all::<With<Wall>>();
+
+    arena.top_wall = None;
+    arena.bottom_wall = None;
+    arena.left_wall = None;
+    arena.right_wall = None;
 }
 
 fn new_border(wall_info: [Vec2; 2]) -> impl Scene {
@@ -83,7 +131,7 @@ fn wall_scene(translation: Vec2, scale: Vec2) -> impl Scene {
             scale: {scale.extend(1.0)},
         }
         Sprite {
-            color: BORDER_COLOUR,
+            color: WALL_COLOUR,
             custom_size: Vec2::ONE
         }
         BoxCollider { bounding_box: get_aabb(translation, scale) }

@@ -1,17 +1,18 @@
-use crate::collider_plugin::BoxCollider;
+use crate::{collider_plugin::BoxCollider, game_state_plugin::GameState};
 use bevy::prelude::*;
 pub struct PaddlePlugin;
 
 impl Plugin for PaddlePlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_paddle)
+        app.add_systems(OnEnter(GameState::GameActive), spawn_paddle)
+            .add_systems(OnExit(GameState::GameActive), despawn_paddle)
             .add_systems(PostUpdate, update_paddle_bounding_box)
             .add_systems(Update, move_paddle);
     }
 }
 
 #[derive(Component, Default, Copy, Clone)]
-#[require(Transform, Sprite)] // Paddle must be accompanied by these components to ex!st
+#[require(Transform, Sprite, BoxCollider)] // Paddle must be accompanied by these components to ex!st
 struct Paddle;
 
 const PADDLE_START_POSITION: Vec2 = Vec2::new(0.0, -200.0);
@@ -20,6 +21,10 @@ const PADDLE_SPEED: f32 = 400.0;
 
 fn spawn_paddle(mut commands: Commands) {
     commands.spawn_scene(paddle_scene());
+}
+
+fn despawn_paddle(mut commands: Commands) {
+    commands.despawn_all::<With<Paddle>>();
 }
 
 fn paddle_scene() -> impl Scene {
@@ -42,7 +47,7 @@ fn paddle_scene() -> impl Scene {
 
 fn move_paddle(
     keys: Res<ButtonInput<KeyCode>>,
-    mut transform: Single<&mut Transform, With<Paddle>>,
+    mut transform_query: Query<&mut Transform, With<Paddle>>,
     time: Res<Time>,
 ) {
     let mut paddle_move_direction: f32 = 0.0;
@@ -65,8 +70,10 @@ fn move_paddle(
 
     let true_translation_direction = Vec2::new(paddle_move_direction, 0.0);
 
-    transform.translation +=
-        { true_translation_direction * time.delta_secs() * PADDLE_SPEED }.extend(0.0);
+    for mut transform in transform_query {
+        transform.translation +=
+            { true_translation_direction * time.delta_secs() * PADDLE_SPEED }.extend(0.0);
+    }
 }
 
 fn update_paddle_bounding_box(

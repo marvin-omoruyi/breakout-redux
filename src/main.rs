@@ -1,15 +1,14 @@
-use std::thread::sleep;
-use std::time::Duration;
-
 use bevy::prelude::*;
 
 mod game_plugins;
 use game_plugins::*;
 
 mod game_state_plugin;
-use game_state_plugin::game_state::{GameState, GameStateMachine};
+use game_state_plugin::GameState;
 
 mod gui_plugin;
+mod menu_plugin;
+// mod tween_plugin;
 
 fn main() {
     App::new()
@@ -26,16 +25,14 @@ fn main() {
         .add_plugins(wall_plugin::WallPlugin)
         // background colour
         .insert_resource(ClearColor(Color::srgb(0.85, 0.85, 0.75)))
+        // main menu
+        .add_plugins(menu_plugin::MenuPlugin)
         .add_systems(Startup, start_up)
         .run();
 }
 
-fn start_up(mut commands: Commands, mut game_state_machine: ResMut<GameStateMachine>) {
+fn start_up(mut commands: Commands, mut next_state: ResMut<NextState<GameState>>) {
     commands.spawn_scene(bsn! {Camera2d});
 
-    println!("Game is set up");
-    sleep(Duration::from_secs(5));
-    println!("wait time 0ver");
-    // now, we must transition from LoadingScreen to MainMenu
-    game_state_machine.transition(GameState::MainMenu);
+    next_state.set(GameState::MainMenu);
 }

@@ -1,11 +1,15 @@
 // just the basic physics that the game requires
-use bevy::prelude::*;
+use crate::game_state_plugin::GameState;
+use bevy::{math::NormedVectorSpace, prelude::*};
 
 pub struct PhysicsPlugin;
 
 impl Plugin for PhysicsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, velocity_system);
+        app.add_systems(
+            Update,
+            velocity_system.run_if(in_state(GameState::GameActive)),
+        );
     }
 }
 
@@ -20,6 +24,18 @@ impl Default for Velocity {
         Velocity {
             speed: 250.0,
             direction: Vec2::new(1.0, 1.0).normalize(),
+        }
+    }
+}
+
+impl Velocity {
+    // for directions that are potentially problematic
+    pub fn change_direction(&mut self, new_dir: Vec2) {
+        if new_dir.norm() == 0. {
+            println!("attempted to set direction to 0 vector, speed is now 0");
+            self.speed = 0.;
+        } else {
+            self.direction = new_dir.normalize();
         }
     }
 }
