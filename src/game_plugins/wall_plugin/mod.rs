@@ -7,7 +7,8 @@ pub struct WallPlugin;
 impl Plugin for WallPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(Arena::default())
-            .add_systems(OnEnter(GameState::GameActive), spawn_arena_walls);
+            .add_systems(OnEnter(GameState::GameActive), spawn_arena_walls)
+            .add_systems(OnExit(GameState::GameOver), despawn_arena_walls);
     }
 }
 
@@ -104,6 +105,15 @@ fn spawn_arena_walls(mut commands: Commands, mut arena: ResMut<Arena>) {
     arena.bottom_wall = Some(bottom_wall);
     arena.left_wall = Some(left_wall);
     arena.right_wall = Some(right_wall);
+}
+
+fn despawn_arena_walls(mut commands: Commands, mut arena: ResMut<Arena>) {
+    commands.despawn_all::<With<Wall>>();
+
+    arena.top_wall = None;
+    arena.bottom_wall = None;
+    arena.left_wall = None;
+    arena.right_wall = None;
 }
 
 fn new_border(wall_info: [Vec2; 2]) -> impl Scene {

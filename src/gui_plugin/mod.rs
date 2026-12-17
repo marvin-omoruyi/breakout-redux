@@ -8,7 +8,6 @@ impl Plugin for GuiPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, set_up_gui)
             .add_systems(OnEnter(GameState::MainMenu), fade_screen_in)
-            .add_systems(OnExit(GameState::GameOver), fade_screen_in)
             .insert_resource(TransitionDelay(Timer::from_seconds(
                 3.0,
                 TimerMode::Repeating,
