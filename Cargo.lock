@@ -2082,6 +2082,7 @@ name = "breakout-redux"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "fastrand",
 ]
 
 [[package]]

@@ -8,7 +8,8 @@ impl Plugin for WallPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(Arena::default())
             .add_systems(OnEnter(GameState::GameActive), spawn_arena_walls)
-            .add_systems(OnExit(GameState::GameOver), despawn_arena_walls);
+            .add_systems(OnExit(GameState::GameOver), despawn_arena_walls)
+            .add_systems(Startup, pulse_wall_observer);
     }
 }
 
@@ -26,12 +27,20 @@ pub struct PulseWall {
     pub wall: Entity,
 }
 
-fn pulse_wall(mut commands: Commands) {
+fn pulse_wall_observer(mut commands: Commands) {
     commands.add_observer(
         |pulse_wall: On<PulseWall>, mut query: Query<(&mut Sprite), With<Wall>>| {
             let wall_result = query.get_mut(pulse_wall.wall);
 
-            if wall_result.is_ok() {}
+            // might return nothing if it is despawned or smth
+            if wall_result.is_err() {
+                return ();
+            }
+
+            let mut wall_sprite = wall_result.unwrap();
+
+            use fastrand::f32_inclusive as rand;
+            wall_sprite.color = Color::srgb(rand(), rand(), rand());
         },
     );
 }
