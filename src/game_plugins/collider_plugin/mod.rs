@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 
 use crate::ball_plugin::Ball;
-use crate::game_plugins::wall_plugin::{Arena, PulseWall};
+use crate::game_plugins::wall_plugin::{Arena, PulseWall, ResizeArena};
 use crate::physics_plugin::Velocity;
 use crate::score_plugin::ChangeScore;
 use crate::wall_plugin::ScoreChange;
@@ -47,6 +47,8 @@ fn collision_register_system(mut commands: Commands) {
             println!("collision occured");
 
             // check if hit the top or bottom wall, and trigger ChangeScore accordingly
+            //
+            use fastrand::f32_inclusive as rand;
 
             if Some(collision.wall) == arena.top_wall {
                 commands.trigger(ChangeScore(100));
