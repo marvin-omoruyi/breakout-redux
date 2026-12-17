@@ -9,7 +9,7 @@ impl Plugin for GuiPlugin {
         app.add_systems(Startup, set_up_gui)
             .add_systems(OnEnter(GameState::MainMenu), fade_screen_in)
             .insert_resource(TransitionDelay(Timer::from_seconds(
-                3.0,
+                1.0,
                 TimerMode::Repeating,
             )))
             .add_systems(Update, fade_screen_out);
@@ -28,10 +28,10 @@ fn set_up_gui(mut commands: Commands) {
 
 // we cant wait during a system, so we must use a timer. tick it every update
 fn fade_screen_out(
-    mut commands: Commands,
+    _: Commands,
     time: Res<Time>,
     mut delay_timer: ResMut<TransitionDelay>,
-    mut query: Single<(&mut Visibility), With<ScreenCover>>,
+    query: Single<&mut Visibility, With<ScreenCover>>,
 ) {
     if delay_timer.is_finished() == true {
         return ();
@@ -39,9 +39,9 @@ fn fade_screen_out(
 
     delay_timer.tick(time.delta());
 
-    // set the screen invisible so the plr can see the actual game
+    // set the screen to hidden so the plr can see the actual game
     if delay_timer.just_finished() {
-        let (mut visibility) = query.into_inner();
+        let mut visibility = query.into_inner();
 
         visibility.toggle_visible_hidden();
     }
